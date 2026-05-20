@@ -1,0 +1,48 @@
+# ISO-3166 codes of Former Soviet Union countries.
+# Used to derive `mk_is_russian_oleh = (cob in this list) OR (yoi is set AND cob in this list)`.
+#
+# We include the full FSU set — the dataset's focus is Russian-speaking repatriates,
+# but almost all MKs born in these countries belong to the Russian-speaking community
+# (exceptions — e.g. Baltic states — are few; keep them all, let downstream filter).
+
+fsu_codes:
+  - SU  # Soviet Union (historical, used in IsraParlTweet cob)
+  - RU  # Russia
+  - UA  # Ukraine
+  - BY  # Belarus
+  - MD  # Moldova
+  - GE  # Georgia
+  - AM  # Armenia
+  - AZ  # Azerbaijan
+  - KZ  # Kazakhstan
+  - KG  # Kyrgyzstan
+  - TJ  # Tajikistan
+  - TM  # Turkmenistan
+  - UZ  # Uzbekistan
+  - LV  # Latvia
+  - LT  # Lithuania
+  - EE  # Estonia
+
+# Hebrew country names used in IsraParlTweet metadata, mapped to ISO codes.
+# Extended as we discover variants during fetch/normalize.
+hebrew_name_to_iso:
+  ברית המועצות: SU
+  רוסיה: RU
+  אוקראינה: UA
+  בלארוס: BY
+  בלרוס: BY
+  רוסיה הלבנה: BY
+  מולדובה: MD
+  גאורגיה: GE
+  גרוזיה: GE
+  ארמניה: AM
+  אזרבייג'ן: AZ
+  אזרבייג׳ן: AZ
+  קזחסטן: KZ
+  קירגיזסטן: KG
+  טג'יקיסטן: TJ
+  טורקמניסטן: TM
+  אוזבקיסטן: UZ
+  לטביה: LV
+  ליטא: LT
+  אסטוניה: EE

@@ -1,0 +1,69 @@
+# Merkazim pipeline configuration.
+
+# Date range for Knesset 25.
+# Knesset 25 was sworn in on 2022-11-15. We capture from that date until today.
+knesset:
+  number: 25
+  sworn_in: 2022-11-15
+  # End date is open; each fetch-script uses `today` by default.
+  # Set explicit `end` here to freeze a snapshot.
+  end: null
+
+# Data paths — do not hardcode paths in scripts, read from here.
+paths:
+  raw: data/raw
+  interim: data/interim
+  final: data/final
+  manual: data/manual
+  reports: reports
+
+# IsraParlTweet dataset revision on HuggingFace.
+# Freeze to a known good revision so runs are reproducible.
+# Leave null to pull `main` (first run); after first run, pin the hash here.
+israparltweet:
+  dataset: guymorlan/IsraParlTweet
+  revision: null
+  speeches_file: knesset_speeches.csv
+  metadata_file: metadata.csv
+
+# Knesset ODATA endpoint.
+odata:
+  base_url: https://knesset.gov.il/Odata/ParliamentInfo.svc
+  # Gap to cover with ODATA — IsraParlTweet ends at 2023, so we start from 2024-01-01.
+  plenum_start: 2024-01-01
+  committee_start: 2024-01-01
+  # Bills: filter by these Hebrew keywords in Name/Summary.
+  bill_keywords:
+    - עולים
+    - עלייה
+    - אזרחות
+    - חוק השבות
+    - סל קליטה
+    - סל הקליטה
+    - דור רביעי
+    - סעיף הנכדים
+    # Added 2026-04-23 after audit found ~20+ relevant bills missed by the
+    # original 7 keywords: Mihu Yehudi / conversion / registry / civil-marriage
+    # clusters. See report attached to bills_classified.parquet commit.
+    - גיור
+    - מיהו יהודי
+    - הגדרת יהודי
+    - מרשם האוכלוסין
+    - המרת דת
+    - נישואין אזרחיים
+    - ברית הזוגיות
+    - חוק הדרכונים
+
+# Keyword prefilter settings.
+keyword_filter:
+  # Token window for broad-keyword + anchor co-occurrence rule.
+  anchor_window_tokens: 30
+
+# Tone classifier (claude CLI). Replaced Gemini API 2026-05-16, see
+# project_verification_approach in memory and docs/verification.md.
+tone_classifier:
+  cli: claude       # claude | codex
+  model: sonnet-4-6
+  prompt_path: configs/claude_tone_prompt.md
+  cache_path: data/interim/llm_cache.sqlite
+  concurrency: 8    # xargs -P N; raise if your machine + plan allows

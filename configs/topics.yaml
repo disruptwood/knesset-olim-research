@@ -1,0 +1,57 @@
+# Topic taxonomy for olim-related statements and actions.
+#
+# Used in the final dataset as `topic_category` and `topic_subtopic` columns,
+# and optionally fed to the LLM classifier as a closed enum.
+
+categories:
+  - key: legal_status
+    name_en: Legal status
+    name_he: מעמד חוקי
+    subtopics:
+      - {key: grandchildren_clause,    name_en: "Grandchild clause and Law of Return",            name_he: "סעיף הנכד וחוק השבות"}
+      - {key: family_reunification,    name_en: "Family reunification and spouse status",         name_he: "איחוד משפחות ומעמד בני זוג"}
+      - {key: fourth_generation,       name_en: "Fourth generation",                              name_he: "דור רביעי"}
+      - {key: consular_timelines,      name_en: "Consular timelines and document issuance",       name_he: "זמני בדיקות קונסולריות והנפקת מסמכים"}
+      - {key: foreign_spouse_entry,    name_en: "Foreign spouse entering on tourist status",      name_he: "כניסת בן/בת זוג זר/ה כתייר"}
+      - {key: darkon_differentiation,  name_en: "Passport-type differentiation",                  name_he: "הבחנה בין סוגי דרכונים"}
+      - {key: ukrainian_refugees,      name_en: "Status of Ukrainian refugees",                   name_he: "מעמד פליטים אוקראינים"}
+      - {key: basic_immigration_law,   name_en: "Basic Law on Immigration (quotas)",              name_he: "חוק יסוד ההגירה"}
+
+  - key: integration
+    name_en: Integration
+    name_he: קליטה
+    subtopics:
+      - {key: ulpan_access,            name_en: "Barriers to Hebrew study at ulpan",              name_he: "גישה לאולפנים ולימוד עברית"}
+      - {key: unemployment,            name_en: "Unemployment and working in-field",              name_he: "אבטלה והעסקה במקצוע"}
+      - {key: credential_recognition,  name_en: "Recognition of qualifications and degrees",      name_he: "הכרה בתארים ובמקצועות"}
+      - {key: translation_services,    name_en: "Lack of translators at government offices",      name_he: "שירותי תרגום במשרדי ממשלה"}
+      - {key: xenophobia,              name_en: "Xenophobia (everyday and from politicians)",     name_he: "קסנופוביה והתבטאויות עוינות"}
+      - {key: academic_access,         name_en: "State-funded academic degrees",                  name_he: "לימודים אקדמיים על חשבון המדינה"}
+      - {key: army_giyur,              name_en: "Military conversion",                            name_he: "גיור צבאי"}
+
+  - key: support
+    name_en: Support
+    name_he: תמיכה
+    subtopics:
+      - {key: mental_health,           name_en: "Mental-health support in Russian / Ukrainian",   name_he: "תמיכה נפשית ברוסית ואוקראינית"}
+      - {key: olim_benefits,           name_en: "Oleh benefits",                                  name_he: "זכויות עולים"}
+      - {key: labor_rights,            name_en: "Labour rights for olim",                         name_he: "הגנת זכויות עובדים"}
+
+  - key: finance
+    name_en: Finance
+    name_he: כספים
+    subtopics:
+      - {key: money_transfer,          name_en: "Money transfer from country of origin",          name_he: "העברת כספים מארץ המוצא"}
+      - {key: app_localization,        name_en: "Localisation of apps and websites",              name_he: "לוקליזציה של אפליקציות ואתרים"}
+      - {key: russian_pensions,        name_en: "Pensions from Russia",                           name_he: "פנסיות מרוסיה"}
+
+# Severity rubric, used for presentation rather than classification.
+severity_system:
+  yellow_card:
+    name_en: "Word — a public statement"
+    name_he: "כרטיס צהוב — התבטאות"
+    applies_to_record_types: [speech, media_quote]
+  red_card:
+    name_en: "Action — bill, order, or vote"
+    name_he: "כרטיס אדום — פעולה מעשית"
+    applies_to_record_types: [bill, order]

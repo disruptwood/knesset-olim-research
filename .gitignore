@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# Virtualenvs
+.venv/
+venv/
+ENV/
+env/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Project data — regenerable, not versioned.
+data/raw/
+data/interim/
+data/final/*
+!data/final/.gitkeep
+
+# Research outputs — not redistributed from this repository.
+exports/
+reports/
+notebooks/
+
+# LLM and HTTP caches
+**/llm_cache.sqlite
+**/llm_cache.sqlite-journal
+**/*_cache/
+
+# Local agent state
+data/interim/verification_*.sqlite
+data/interim/agent_fixes_log_*.parquet
+data/interim/agent_logs/
+data/interim/_pre_llm_backup_*/

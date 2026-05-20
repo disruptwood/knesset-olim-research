@@ -1,0 +1,75 @@
+# Keyword regex lexicon for Stage A prefilter of the classifier.
+#
+# Groups:
+# - strong:   each individual match is enough to send record to Stage B (Gemini).
+# - broad:    requires co-occurrence of >=1 `anchors` within `anchor_window_tokens`.
+# - anchors:  context words that disambiguate `broad` matches.
+#
+# All patterns are Hebrew, compiled with the `regex` package and the IGNORECASE flag.
+# Use `\p{Hebrew}` sparingly — we rely on literal forms here because they are precise.
+
+strong:
+  # Direct references to FSU/Russian/Ukrainian olim.
+  - עולי\s+(ברה"מ|בריה"מ|רוסיה|אוקראינה|חבר\s+העמים)
+  - יוצאי\s+(ברית\s+המועצות|חבר\s+העמים)
+  # The big aliyah wave.
+  - ה?עלייה\s+ה(רוסית|גדולה|סובייטית)
+  # Russian-speakers phrase.
+  - דוברי\s+הרוסית
+  # Key legal instruments specific to CIS aliyah debates.
+  - חוק\s+השבות
+  - חוק\s+האזרחות
+  - חוק\s+ההגירה
+  - חוק\s+יסוד:?\s+ההגירה
+  - חוק\s+הדרכונים
+  - סעיף\s+הנכד(ים)?
+  - דור\s+רביעי
+  - דור\s+שלישי
+  # Specific reform/conservative conversion debate (central to grandchildren-clause fight).
+  - גיור\s+(רפורמי|קונסרבטיבי)
+  # Very specific FSU-only topic.
+  - פנסיות\s+מרוסיה
+
+broad:
+  # Generic "new immigrant" — needs anchor to disambiguate from other waves.
+  - עול[הים]\s+חדש
+  - עלייה
+  - קליטה
+  - רוסים
+  - אוקראינים
+  # "A million" — often used as shorthand for the 90s aliyah ("ha-million").
+  - מיליון
+  # Conversion — broad topic, only relevant when anchored to aliyah/Law of Return.
+  - גיור
+  # Family reunification — also used in Palestinian context, needs FSU anchor.
+  - איחוד\s+משפחות
+  # Foreign spouse — relevant when about olim families.
+  - בן\s+זוג\s+זר
+  # Slur used in anti-olim rhetoric ("goyim pretending to be Jews").
+  - גוי(ים)?
+  # "Nativ" — FSU liaison mission; word alone is ambiguous ("path"), needs anchor.
+  - נתיב
+
+anchors:
+  # Geographic anchors to FSU.
+  - בריה"מ
+  - ברה"מ
+  - רוסיה
+  - אוקראינה
+  - חבר\s+המדינות
+  - ברית\s+המועצות
+  # Institutional anchors.
+  - משרד\s+העלייה
+  - משרד\s+הקליטה
+  - הסוכנות\s+היהודית
+  - רשות\s+האוכלוסין\s+וההגירה
+  - מינהל\s+האוכלוסין
+  # Aliyah-specific instruments.
+  - סל\s+קליטה
+  - מענק\s+קליטה
+  - תעודת\s+עולה
+  - אולפן
+  - מרכז\s+קליטה
+  # Law-of-Return anchors (help disambiguate גיור / גוי / איחוד משפחות).
+  - חוק\s+השבות
+  - זכות\s+השבות
