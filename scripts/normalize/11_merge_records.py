@@ -7,7 +7,7 @@ Inputs:
   data/raw/bills.parquet                → bill   / bill_initiation
   data/raw/orders.parquet               → order  / ministerial_order
   data/interim/dr_verified.parquet      → speech / media (Hebrew quotes)
-  data/interim/liza_doc_records.parquet → speech / media (Russian quotes)
+  data/interim/manual_quotes.parquet    → speech / media (manually-curated quotes)
   data/interim/votes_enriched.parquet   → vote   / vote
       + data/interim/bills_classified.parquet (tone inheritance, optional)
 
@@ -18,7 +18,7 @@ Output:
 Person_id resolution:
   - Plenum/committee: speaker_name (normalized) → roster.person_id_native
   - Bills: initiator_person_id_native is already the native PersonID (direct)
-  - DR/Liza: mk_name_he / speaker_name_he (normalized) → roster.person_id_native
+  - DR/manual quotes: mk_name_he / speaker_name_he (normalized) → roster.person_id_native
   - Orders: synthesised 'government' (orders are institutional — no MK)
   - Votes: votes_enriched.person_id == roster.person_id_native → 'odata_<id>'
 Non-MK speakers (guests, ministers from outside the Knesset, officials) drop
@@ -26,10 +26,10 @@ out — that's intentional.
 
 Vote tone inheritance:
   - votes whose bill is present in bills_classified get tone pre-filled
-    (vote_value × bill.tone → vote-row tone), matching the rule documented
-    in PLAN.md §B. Bills with no manual classification leave tone=null;
-    those rows still land in records.parquet, but the export stage drops
-    null-tone votes (they're not in the final until bills_classified grows).
+    (vote_value × bill.tone → vote-row tone). Bills with no manual
+    classification leave tone=null; those rows still land in records.parquet,
+    but the export stage drops null-tone votes (they're not in the final
+    until bills_classified grows).
 
 Roster enrichment is partial: ODATA-only (mk_name_he, current_faction_he).
 `mk_is_russian_oleh`, `mk_cob`, `mk_yoi` need IsraParlTweet metadata.csv from
@@ -96,7 +96,7 @@ def _date_to_iso() -> pl.Expr:
     """Return an Expr that converts the current frame's `date_src` to ISO Utf8.
 
     Accepts either pl.Date or pl.Utf8 — Utf8 is passed through unchanged
-    (DR/Liza store dates as 'YYYY-MM-DD' strings).
+    (DR and manual quotes store dates as 'YYYY-MM-DD' strings).
     """
     raise NotImplementedError  # use _coerce_date inline
 
@@ -404,9 +404,9 @@ def from_dr(roster: pl.DataFrame, ingested_at: str) -> tuple[pl.DataFrame, pl.Da
     )
 
 
-def from_liza(roster: pl.DataFrame, ingested_at: str) -> tuple[pl.DataFrame, pl.DataFrame]:
-    df = pl.read_parquet(INTERIM / "liza_doc_records.parquet")
-    rprint(f"  [cyan]liza_doc[/cyan]: {df.height:,} chunks")
+def from_manual_quotes(roster: pl.DataFrame, ingested_at: str) -> tuple[pl.DataFrame, pl.DataFrame]:
+    df = pl.read_parquet(INTERIM / "manual_quotes.parquet")
+    rprint(f"  [cyan]manual_quotes[/cyan]: {df.height:,} chunks")
     matched, unmatched = _attach_roster_by_name(df, roster, "speaker_name_he")
     matched = matched.rename({"chunk_date_iso": "date"})
     matched = matched.with_columns(
@@ -414,13 +414,13 @@ def from_liza(roster: pl.DataFrame, ingested_at: str) -> tuple[pl.DataFrame, pl.
         pl.lit("media", dtype=pl.Utf8).alias("source"),
         pl.col("chunk_id").alias("source_native_id"),
         pl.col("url"),
-        _sha1_expr("speech_liza", "chunk_id").alias("record_id"),
+        _sha1_expr("speech_manual", "chunk_id").alias("record_id"),
         _year_from_iso(),
-        (pl.lit("liza:") + pl.col("extractor_version").fill_null("unknown")).alias(
+        (pl.lit("manual:") + pl.col("extractor_version").fill_null("unknown")).alias(
             "source_version"
         ),
         pl.lit(ingested_at).alias("ingested_at"),
-        pl.lit("liza_doc", dtype=pl.Utf8).alias("venue"),
+        pl.lit("manual_quotes", dtype=pl.Utf8).alias("venue"),
         pl.col("subtopic").alias("topic"),
         pl.lit(False).alias("is_qa"),
         pl.lit(False).alias("is_chair"),
@@ -433,7 +433,7 @@ def from_liza(roster: pl.DataFrame, ingested_at: str) -> tuple[pl.DataFrame, pl.
         *NULL_VOTE_EXPRS,
     )
     return matched.select(ALL_COLS), unmatched.select(["speaker_name_he"]).with_columns(
-        pl.lit("media_liza").alias("source")
+        pl.lit("media_manual").alias("source")
     )
 
 
@@ -508,10 +508,10 @@ _BILLS_CLASSIFIED_PATH = INTERIM / "bills_classified.parquet"
 def _vote_tone_expr() -> pl.Expr:
     """vote_value × bill_tone → tone for the vote-row.
 
-    Rules from PLAN.md §B: all rules require the bill to be in
-    bills_classified (i.e. `_bill_tone` not null). Votes on bills we have
-    not classified leave tone=null — they ride along in records.parquet
-    but the export stage filters them out.
+    All rules require the bill to be in bills_classified (i.e. `_bill_tone`
+    not null). Votes on bills we have not classified leave tone=null —
+    they ride along in records.parquet but the export stage filters them
+    out.
 
       for      × against (anti-olim bill)  → against
       against  × against                   → pro
@@ -660,7 +660,7 @@ def main() -> None:
         from_committee,
         from_bills,
         from_dr,
-        from_liza,
+        from_manual_quotes,
         from_orders,
         from_votes,
     ):

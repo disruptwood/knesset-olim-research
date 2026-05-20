@@ -1,4 +1,4 @@
-"""Hebrew text normalization — single source of truth (CLAUDE.md #4).
+"""Hebrew text normalization — single source of truth.
 
 Public entrypoint is `scripts/normalize/10_normalize_hebrew.py::normalize`,
 which re-exports this function (Python imports cannot start with a digit, so

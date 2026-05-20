@@ -3,7 +3,7 @@
 Goal: confirm access works, discover actual field names, and see what a K25
 immigration-related bill looks like. No parquet output — just stdout.
 
-Per CLAUDE.md rule: before any stage that hits an external API, do a
+Project convention: before any stage that hits an external API, run a
 hello-world first. This is it for bills.
 """
 from __future__ import annotations

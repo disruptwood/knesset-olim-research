@@ -2,7 +2,7 @@
 
 Stage 4.2. Pre-req: scripts/fetch/04a_bills_hello.py already confirmed endpoint shape,
 field names, OData v3 syntax (substringof, not contains). See schemas/raw_bills.md
-for contract and docs/research.md for ODATA quirks.
+for the row contract.
 
 Flow:
   1. For each keyword in configs/pipeline.yaml::odata.bill_keywords, query

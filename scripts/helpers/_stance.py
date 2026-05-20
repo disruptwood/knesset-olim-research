@@ -75,7 +75,7 @@ CANDIDATES_FP = INTERIM / "candidates.parquet"
 
 EVIDENCE_BILL = "bill_initiation"
 EVIDENCE_VOTE = "bill_vote"
-EVIDENCE_QUOTE = "speech_quote"           # media (Liza Doc + DR seed)
+EVIDENCE_QUOTE = "speech_quote"           # media (manually-curated + DR seed)
 EVIDENCE_ANCHOR = "speech_anchor"         # Knesset plenary/committee speeches
 EVIDENCE_ORDER = "ministerial_order"
 EVIDENCE_TYPES: tuple[str, ...] = (

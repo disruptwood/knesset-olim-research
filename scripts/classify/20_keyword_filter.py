@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 20 — keyword regex prefilter producing the Gemini-ready candidates.
+"""Stage 20 — keyword regex prefilter producing the candidate set for verification.
 
 Reads:
   data/interim/records.parquet  (stage 11 output)
@@ -16,14 +16,14 @@ Decision contract per row in the output:
                                to speech, bill, and order rows.
   decision = 'context'       — same speaker, same session, within ±N utterances
                                of a 'pass' anchor (project rule: atom ≠ utterance)
-  decision = 'media'         — pre-classified DR/Liza quote, kept regardless of
-                               keyword match so downstream Gemini stage sees the
-                               seed
+  decision = 'media'         — pre-classified DR or manually-curated quote,
+                               kept regardless of keyword match so the
+                               downstream verification stage sees the seed
   decision = 'preclassified' — `source='vote'` rows whose `tone` is already
-                               inherited from `bills_classified` (PLAN.md §B
-                               pass-through). Votes without a known bill tone
-                               are dropped here — they're not actionable in the
-                               final without a manual bill classification
+                               inherited from `bills_classified` (pass-through).
+                               Votes without a known bill tone are dropped
+                               here — they're not actionable in the final
+                               without a manual bill classification
 
 Text used for regex per record_type:
   speech → text (Hebrew, normalized)
